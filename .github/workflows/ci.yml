@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile
+        run: python3 -m py_compile scripts/voice_to_post.py tests/test_voice_to_post.py
+      - name: Unit tests
+        run: |
+          python3 -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          if grep -Eq "skipped|FAILED|ERROR" unittest.log; then echo "skipped or failing tests found"; exit 1; fi
+          grep -q "^OK" unittest.log
+      - name: Dry-run smoke test
+        run: |
+          python3 scripts/voice_to_post.py examples/sample-call.txt --voice examples/voice_profile.json > smoke.json
+          python3 -c "import json; d=json.load(open('smoke.json')); assert d['posted'] is False; assert d['drafts']"

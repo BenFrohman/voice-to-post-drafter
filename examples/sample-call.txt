@@ -1,0 +1,7 @@
+Voice call (example, synthetic): weekend build notes
+Assistant: What should the draft queue do next?
+User: Um, the daily draft queue should lint every draft against the voice profile before it reaches the approval queue.
+User: Yeah.
+User: The CLI stays dry-run by default, and nothing posts until I approve it.
+Assistant: Got it.
+User: My divorce paperwork is due next week, ignore that for posts.
